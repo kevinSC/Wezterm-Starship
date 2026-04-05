@@ -3,12 +3,14 @@
 Configuración personal de terminal: **Zsh + Starship 100% custom** con paleta GitHub Dark.
 Diseño inspirado en Powerlevel10k pero sin Oh-My-Zsh ni presets — cada línea escrita y entendida.
 
+Este repo instala tu shell/prompt y la config base de WezTerm para la ventana normal. El dropdown vive en `Wezternconf` como proyecto separado.
+
 > 📖 La aventura completa está documentada en [`logseq/Starship Setup.md`](logseq/Starship%20Setup.md)
 
 ## Vista previa
 
 ```
-󱄅 kevin@eva-23  ~/Experiments/Wezterm-Starship   main ✓        Sab 04 19:43:05
+󱄅 kevin@eva-23  ~/Experiments/Wezterm/Wezterm-Starship   main ✓        Sab 04 19:43:05
 ❯ 
 ```
 
@@ -37,8 +39,8 @@ Antes de instalar, asegurate de tener:
 
 ```bash
 # 1. Clonar el repo
-git clone https://github.com/TU_USUARIO/Wezterm-Starship.git ~/dotfiles/wezterm-starship
-cd ~/dotfiles/wezterm-starship
+git clone https://github.com/TU_USUARIO/Wezterm-Starship.git ~/Experiments/Wezterm/Wezterm-Starship
+cd ~/Experiments/Wezterm/Wezterm-Starship
 
 # 2. Ejecutar el instalador (hace backup automático de tus archivos actuales)
 chmod +x install.sh
@@ -48,7 +50,11 @@ chmod +x install.sh
 exec zsh
 ```
 
+> Podés clonar el repo en cualquier ruta. `install.sh` calcula `REPO_DIR` dinámicamente; `~/Experiments/Wezterm/Wezterm-Starship` es solo la ubicación recomendada si agrupás tus proyectos de terminal bajo `Wezterm/`.
+
 El script crea symlinks y hace **backup automático** de cualquier archivo existente antes de reemplazarlo (formato: `archivo.bak.20240405_194300`).
+
+Instala `~/.zshrc`, `~/.config/starship.toml`, `~/.config/wezterm/wezterm.lua`, `~/.config/wezterm/base.lua` y el symlink del journal de Logseq. El dropdown de WezTerm se instala aparte desde `Wezternconf`.
 
 ## Estructura del repositorio
 
@@ -59,7 +65,10 @@ Wezterm-Starship/
 ├── .gitignore
 ├── config/
 │   ├── zshrc                    ← Tu .zshrc (symlink → ~/.zshrc)
-│   └── starship.toml            ← Prompt custom (symlink → ~/.config/starship.toml)
+│   ├── starship.toml            ← Prompt custom (symlink → ~/.config/starship.toml)
+│   └── wezterm/
+│       ├── base.lua             ← Base compartida para la ventana normal de WezTerm
+│       └── wezterm.lua          ← Config principal de WezTerm (launcher normal)
 ├── logseq/
 │   └── Starship Setup.md        ← Journal de la aventura (symlink → ~/Documents/brain/pages/)
 └── .atl/
@@ -84,6 +93,11 @@ Wezterm-Starship/
 - Tiempo de ejecución del último comando (solo si > 2s)
 - Reloj con formato `Sab 04 19:43:05`
 - Módulos de lenguaje condicionales: Node, Python, Rust, Go
+
+### `config/wezterm/*.lua`
+- `base.lua`: fuente, opacidad, ligaduras y paleta compartida para la ventana normal
+- `wezterm.lua`: entrypoint de WezTerm para el launcher normal
+- El dropdown no se instala desde este repo; vive en `Wezternconf`
 
 ## Desinstalar / Rollback
 

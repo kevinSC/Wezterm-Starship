@@ -7,7 +7,7 @@
 #  ╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝        ╚═╝
 #
 #  Starship config — GitHub Dark palette, estructura inspirada en gruvbox-rainbow
-#  Repositorio: ~/Experiments/Wezterm-Starship
+#  Repositorio: ~/Experiments/Wezterm/Wezterm-Starship
 #
 #  VENTAJA DEL SISTEMA DE PALETA:
 #  En vez de repetir '#58A6FF' en 10 lugares, se define una vez como 'color_blue'

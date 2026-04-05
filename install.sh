@@ -133,7 +133,7 @@ echo -e "${BLUE}▸ Creando symlinks...${NC}"
 echo ""
 
 # 1. .zshrc
-echo -e "  ${PURPLE}[1/5] Zsh config${NC}"
+echo -e "  ${PURPLE}[1/4] Zsh config${NC}"
 backup_and_link \
   "$REPO_DIR/config/zshrc" \
   "$HOME/.zshrc"
@@ -141,7 +141,7 @@ backup_and_link \
 echo ""
 
 # 2. starship.toml
-echo -e "  ${PURPLE}[2/5] Starship prompt${NC}"
+echo -e "  ${PURPLE}[2/4] Starship prompt${NC}"
 backup_and_link \
   "$REPO_DIR/config/starship.toml" \
   "$HOME/.config/starship.toml"
@@ -149,29 +149,18 @@ backup_and_link \
 echo ""
 
 # 3. WezTerm
-echo -e "  ${PURPLE}[3/5] WezTerm config${NC}"
+echo -e "  ${PURPLE}[3/4] WezTerm base config${NC}"
 backup_and_link \
   "$REPO_DIR/config/wezterm/wezterm.lua" \
   "$HOME/.config/wezterm/wezterm.lua"
-backup_and_link \
-  "$REPO_DIR/config/wezterm/dropdown.lua" \
-  "$HOME/.config/wezterm/dropdown.lua"
 backup_and_link \
   "$REPO_DIR/config/wezterm/base.lua" \
   "$HOME/.config/wezterm/base.lua"
 
 echo ""
 
-# 4. WezTerm toggle script
-echo -e "  ${PURPLE}[4/5] WezTerm toggle script${NC}"
-backup_and_link \
-  "$REPO_DIR/scripts/wezterm-toggle.sh" \
-  "$HOME/.config/wezterm/bin/wezterm-toggle.sh"
-
-echo ""
-
-# 5. Logseq journal
-echo -e "  ${PURPLE}[5/5] Logseq journal${NC}"
+# 4. Logseq journal
+echo -e "  ${PURPLE}[4/4] Logseq journal${NC}"
 BRAIN_DIR="$HOME/Documents/brain/pages"
 if [[ -d "$BRAIN_DIR" ]]; then
   backup_and_link \
@@ -205,7 +194,6 @@ check_link() {
 check_link "$HOME/.zshrc"
 check_link "$HOME/.config/starship.toml"
 check_link "$HOME/.config/wezterm/wezterm.lua"
-check_link "$HOME/.config/wezterm/dropdown.lua"
 check_link "$HOME/.config/wezterm/base.lua"
 [[ -d "$BRAIN_DIR" ]] && check_link "$BRAIN_DIR/Starship Setup.md"
 
@@ -238,6 +226,8 @@ echo -e "  ${BLUE}exec zsh${NC}"
 echo ""
 echo -e "  Para inspeccionar qué módulos están activos:"
 echo -e "  ${BLUE}starship explain${NC}"
+echo ""
+echo -e "  Para el dropdown de WezTerm, instalá Wezternconf por separado."
 echo ""
 echo -e "  Rollback (si algo no funciona):"
 echo -e "  ${BLUE}cp ~/.zshrc.bak.* ~/.zshrc && rm ~/.config/starship.toml${NC}"
