@@ -185,16 +185,16 @@ bindkey "$terminfo[kcud1]" history-substring-search-down
 # sin necesidad de ejecutar nada. Es Zsh puro, 0 dependencias externas.
 
 TMOUT=1
+
 TRAPALRM() {
-  # zle: Zsh Line Editor — reset-prompt redibuja el prompt sin mover el cursor.
+  # Con 'zstyle menu select' activo, Tab entra DIRECTAMENTE al keymap
+  # 'menuselect' — no hay una "fase intermedia" donde el keymap sea main.
+  # Entonces: una sola condición alcanza para proteger todos los casos.
   #
-  # PROBLEMA SIN ESTA GUARDA: cuando Tab muestra un menú de completions,
-  # el keymap cambia a 'menuselect'. Si llamamos reset-prompt en ese momento,
-  # el menú desaparece instantáneamente (cada 1 segundo).
-  #
-  # SOLUCIÓN: saltar el redibujado si estamos en el keymap 'menuselect'.
-  # Así el reloj se pausa mientras navegás el menú — y vuelve cuando salís.
-  [[ $KEYMAP == menuselect ]] && return
+  # main/emacs = editando normalmente → redibujar (el reloj corre)
+  # menuselect  = menú de Tab visible → NO redibujar (el menú se mantiene)
+  # cualquier otro (isearch, etc.)   → NO redibujar
+  [[ $KEYMAP == main || $KEYMAP == emacs ]] || return
 
   zle reset-prompt
 }
