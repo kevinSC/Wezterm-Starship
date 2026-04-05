@@ -61,8 +61,9 @@ $fill\
 $line_break\
 $character"""
 
-# Prompt derecho: duración del último cmd + reloj en tiempo real
-right_format = """$cmd_duration$time"""
+# Prompt derecho: solo duración del último cmd
+# El reloj en tiempo real lo maneja TRAPALRM en zshrc con escape sequences ANSI
+right_format = """$cmd_duration"""
 
 # =============================================================================
 # [OS] — Ícono del sistema operativo
@@ -191,20 +192,15 @@ style    = "fg:#D2A8FF"
 format   = "[  $duration]($style) "
 
 # =============================================================================
-# [TIME] — Reloj en tiempo real
+# [TIME] — DESHABILITADO
 # =============================================================================
-# disabled = false: habilitado explícitamente (por defecto está desactivado)
-# time_format sigue strftime:
-#   %a = día de semana abreviado (Lun, Mar, Mié... según locale)
-#   %d = día del mes (01-31)
-#   %H:%M:%S = hora en 24h con segundos
-# El reloj se actualiza cada 1 segundo gracias a TRAPALRM en el zshrc.
+# El reloj lo maneja TRAPALRM en zshrc usando escape sequences ANSI directas.
+# Esto permite actualización en tiempo real sin reset-prompt (que rompía
+# los menús de autocompletado). Starship solo actualizaría al ejecutar
+# un comando — no es suficiente para un reloj en tiempo real.
 
 [time]
-disabled     = false
-time_format  = "%a %d %H:%M:%S"
-style        = "fg:#D2A8FF"
-format       = "[  $time]($style)"
+disabled = true
 
 # =============================================================================
 # [CHARACTER] — Carácter de entrada (línea 2 del prompt)
