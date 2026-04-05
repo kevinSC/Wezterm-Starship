@@ -92,6 +92,19 @@
     - Orden recomendado por la documentación oficial: siempre source highlighting de ÚLTIMO entre los plugins.
   - ### starship init debe ser la ÚLTIMA línea
     - Starship instala sus propios hooks en el PROMPT de Zsh. Si algo se carga después, puede pisar esos hooks y romper el prompt.
+  - ### TRAPALRM rompe los menús de completion (Tab)
+    - **El bug**: al escribir `cd ` y presionar Tab, el menú de directorios aparece y desaparece al instante.
+    - **La causa**: `TRAPALRM` se dispara cada 1 segundo. Al llamar `zle reset-prompt`, Zsh redibuja el prompt completo — incluyendo cerrar cualquier menú visible.
+    - **El diagnóstico**: cuando Tab abre el menú de selección, Zsh cambia el keymap activo a `menuselect`. Esta variable (`$KEYMAP`) era la clave.
+    - **El fix**:
+      ```zsh
+      TRAPALRM() {
+        [[ $KEYMAP == menuselect ]] && return   # ← esta línea salva todo
+        zle reset-prompt
+      }
+      ```
+    - **Por qué funciona**: antes de redibujar, verificamos si estamos en el keymap `menuselect`. Si es así, salimos sin hacer nada. El reloj se "pausa" mientras estás navegando el menú y retoma cuando cerrás.
+    - **Aprendizaje**: `TMOUT` + `TRAPALRM` es una herramienta poderosa pero hay que ser consciente de que interrumpe cualquier cosa que esté usando el ZLE en ese momento.
 
 - ## Resultado final
   - ```
