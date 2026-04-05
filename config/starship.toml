@@ -10,30 +10,14 @@
 #  Repositorio: ~/Experiments/Wezterm-Starship
 #
 #  VENTAJA DEL SISTEMA DE PALETA:
-#  En vez de repetir '#58A6FF' en 10 lugares, se define una vez como 'col_dir'
+#  En vez de repetir '#58A6FF' en 10 lugares, se define una vez como 'color_blue'
 #  y se referencia por nombre. Cambiar un color = cambiar una línea.
 # =============================================================================
 
 "$schema" = 'https://starship.rs/config-schema.json'
 
-palette = 'github_dark'
+palette = 'tokyonight'
 add_newline = true
-
-# =============================================================================
-# PALETA DE COLORES — GitHub Dark
-# =============================================================================
-# IMPORTANTE (TOML): todo lo que va después de [palettes.github_dark] y antes
-# del próximo [section] pertenece a la paleta. Los keys globales (add_newline,
-# format, right_format) DEBEN declararse antes de esta sección.
-[palettes.github_dark]
-col_fg    = '#F0F6FC'   # Blanco puro         → texto en todos los segmentos
-col_user  = '#7EE787'   # Verde Menta          → bloque usuario/host
-col_dir   = '#58A6FF'   # Azul Brillante       → bloque directorio
-col_git   = '#FFA657'   # Naranja Atardecer    → bloque git
-col_lang  = '#D2A8FF'   # Púrpura suave        → bloque lenguajes / duración
-col_sep   = '#30363D'   # Gris Oxford medio    → separadores y bloque lang bg
-col_bg    = '#161B22'   # Gris Oxford oscuro   → fondo global (referencia)
-col_err   = '#FF6B6B'   # Rojo suave           → error symbol
 
 # =============================================================================
 # LAYOUT — Prompt de 2 líneas
@@ -45,33 +29,23 @@ col_err   = '#FF6B6B'   # Rojo suave           → error symbol
 #  ❯
 #
 #  Separadores Powerline:
-#    "" (U+E0B0) → cierra segmento hacia la derecha
-#    "" (U+E0B2) → abre segmento desde la derecha (right_format)
+#    "" (U+E0B0) → cierra segmento hacia la derecha
+#    "" (U+E0B2) → abre segmento desde la derecha (right_format)
 #
 #  Paleta en formato strings:
-#    fg:col_dir  → referencia al color 'col_dir' de la paleta activa
-#    bg:col_git  → referencia al color 'col_git' de la paleta activa
-
-# =============================================================================
-# LAYOUT — Prompt de 2 líneas
-# =============================================================================
-#
-#  Línea 1:
-#  [sep][ OS  usuario@host ][→dir][ directorio ][→git][ rama estado ][→lang][ lenguajes ][→]·fill·  [dur]
-#  Línea 2:
-#  ❯
+#    fg:color_blue  → referencia al color 'color_blue' de la paleta activa
+#    bg:color_orange  → referencia al color 'color_orange' de la paleta activa
 
 format = """
-[](fg:col_sep)\
+[](fg:color_green)\
 $os\
 $username\
-$hostname\
-[](fg:col_user bg:col_dir)\
+[](fg:color_green bg:color_blue)\
 $directory\
-[](fg:col_dir bg:col_git)\
+[](fg:color_blue bg:color_orange)\
 $git_branch\
 $git_status\
-[](fg:col_git bg:col_sep)\
+[](fg:color_orange bg:color_bg1)\
 $c\
 $cpp\
 $rust\
@@ -82,39 +56,70 @@ $php\
 $java\
 $kotlin\
 $haskell\
-[](fg:col_sep)\
+[ ](fg:color_bg1)\
 $fill\
 $line_break\
 $character"""
 
-# Prompt derecho: duración del último cmd (solo aparece si tardó > 2s).
-# El reloj en tiempo real lo gestiona TRAPALRM en zshrc con escape ANSI.
-right_format = """$cmd_duration"""
+# Prompt derecho: hora, host y duración.
+# Importante: El reloj en tiempo real lo gestiona TRAPALRM en zshrc, pero activaremos este para
+# que concuerde con tu diseño actual en Starship.
+right_format = """$cmd_duration$hostname$time"""
+
+# =============================================================================
+# PALETA DE COLORES — TokyoNight (Ideal para fondos WezTerm azules)
+# =============================================================================
+[palettes.tokyonight]
+color_fg0 = '#a9b1d6'
+color_bg1 = '#414868'
+color_bg3 = '#1a1b26'
+color_blue = '#7aa2f7'
+color_aqua = '#7dcfff'
+color_green = '#9ece6a'
+color_orange = '#ff9e64'
+color_purple = '#bb9af7'
+color_red = '#f7768e'
+color_yellow = '#e0af68'
 
 # =============================================================================
 # [OS] — Ícono del sistema operativo
 # =============================================================================
 [os]
 disabled = false
-style = "bg:col_user fg:col_bg"
+style = "bg:color_green fg:color_bg3"
+format = '[ $symbol]($style)'
 
 [os.symbols]
-Arch       = " "
-Manjaro    = " "
-Ubuntu     = " "
-Debian     = " "
-Fedora     = " "
-Windows    = "󰍲 "
-Macos      = " "
-Linux      = " "
+Windows = "󰍲"
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = "󰀵"
+Manjaro = ""
+Linux = "󰌽"
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+AOSC = ""
+Arch = "󰣇"
+Artix = "󰣇"
+EndeavourOS = ""
+CentOS = ""
+Debian = "󰣚"
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+Pop = ""
 
 # =============================================================================
 # [USERNAME] — Usuario actual
 # =============================================================================
 [username]
 show_always = true
-style_user  = "bg:col_user fg:col_bg bold"
-style_root  = "bg:col_err  fg:col_bg bold"
+style_user  = "bg:color_green fg:color_bg3 bold"
+style_root  = "bg:color_red  fg:color_bg3 bold"
 format      = '[ $user]($style)'
 
 # =============================================================================
@@ -123,18 +128,18 @@ format      = '[ $user]($style)'
 [hostname]
 ssh_only = false
 trim_at  = ""
-style    = "bg:col_user fg:col_bg"
-format   = '[@$hostname ]($style)'
+style    = "bg:color_green fg:color_bg3 bold"
+format   = '[](fg:color_green)[@$hostname]($style)[ ](fg:color_green)'
 
 # =============================================================================
 # [DIRECTORY] — Directorio actual
 # =============================================================================
 [directory]
-style             = "bg:col_dir fg:col_bg bold"
+style             = "bg:color_blue fg:color_bg3 bold"
 format            = "[ $path ]($style)"
 truncation_length = 3
 truncate_to_repo  = true
-home_symbol       = "~"
+home_symbol       = " ~"
 
 [directory.substitutions]
 "Documents" = "󰈙 Docs"
@@ -147,82 +152,82 @@ home_symbol       = "~"
 # [GIT_BRANCH] — Rama git actual
 # =============================================================================
 [git_branch]
-symbol = " "
-style  = "bg:col_git fg:col_bg"
-format = '[[ $symbol$branch ](fg:col_bg bg:col_git)]($style)'
+symbol = " "
+style  = "bg:color_orange fg:color_bg3"
+format = '[[ $symbol$branch ](fg:color_bg3 bg:color_orange)]($style)'
 
 # =============================================================================
 # [GIT_STATUS] — Estado del repositorio
 # =============================================================================
 [git_status]
-style      = "bg:col_git fg:col_bg"
-format     = '[[($all_status$ahead_behind )](fg:col_bg bg:col_git)]($style)'
-conflicted = "⚡"
-ahead      = "⇡${count}"
-behind     = "⇣${count}"
-diverged   = "⇕⇡${ahead_count}⇣${behind_count}"
-untracked  = "?"
-stashed    = "$"
-modified   = "!"
-staged     = "+"
-renamed    = "»"
-deleted    = "✘"
+style      = "bg:color_orange fg:color_bg3"
+format     = '[[($all_status$ahead_behind )](fg:color_bg3 bg:color_orange)]($style)'
+conflicted = "󱡠 "
+ahead      = "󰶣${count}"
+behind     = "󰶡${count}"
+diverged   = "󰹹 󰶣${ahead_count}󰶡${behind_count}"
+untracked  = "󰋗 "
+stashed    = "󰏗 "
+modified   = "󰏫 "
+staged     = "󰐖 "
+renamed    = "󰑕 "
+deleted    = "󰆴 "
 
 # =============================================================================
-# MÓDULOS DE LENGUAJE — Segmento col_sep (bg:#30363D)
+# MÓDULOS DE LENGUAJE — Segmento color_bg1 (bg:#30363D)
 # Aparecen condicionalmente según el contenido del directorio actual.
 # Estructura gruvbox-rainbow: [[ icon version ](fg bg)]($style)
 # =============================================================================
 
 [c]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [cpp]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [rust]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [golang]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [nodejs]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [python]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol$pyenv_prefix($version)(\($virtualenv\)) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol$pyenv_prefix($version)(\($virtualenv\)) ](fg:color_purple bg:color_bg1)]($style)'
 
 [php]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [java]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [kotlin]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 [haskell]
 symbol = " "
-style  = "bg:col_sep"
-format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+style  = "bg:color_bg1"
+format = '[[ $symbol($version) ](fg:color_purple bg:color_bg1)]($style)'
 
 # =============================================================================
 # [FILL] — Espaciado dinámico entre izquierda y right_format
@@ -235,31 +240,32 @@ symbol = " "
 # =============================================================================
 [cmd_duration]
 min_time = 2000
-style    = "fg:col_lang"
-format   = "[  $duration]($style) "
+style    = "bg:color_purple fg:color_bg3 bold"
+format   = '[](fg:color_purple)[ $duration]($style)[ ](fg:color_purple)'
 
 # =============================================================================
 # [TIME] — DESHABILITADO
 # =============================================================================
-# El reloj lo gestiona TRAPALRM en zshrc con escape sequences ANSI directas.
-# Esto permite actualización en tiempo real sin reset-prompt (que rompía
-# los menús de autocompletado).
+# El reloj lo gestiona TRAPALRM en zshrc, pero habilitamos este también
+# para integrarlo al diseño Powerline del right prompt de Starship.
 
 [time]
-disabled = true
-
+disabled = false
+time_format = "%H:%M:%S"
+style = "bg:color_bg1 fg:color_fg0"
+format = '[](fg:color_bg1)[ $time]($style)[](fg:color_bg1)'
 # =============================================================================
 # [CHARACTER] — Símbolo de entrada + soporte completo modo Vim
 # Inspirado en gruvbox-rainbow: colores diferenciados por modo
 # =============================================================================
 [character]
 disabled              = false
-success_symbol        = '[❯](bold fg:col_user)'
-error_symbol          = '[❯](bold fg:col_err)'
-vimcmd_symbol         = '[❮](bold fg:col_dir)'
-vimcmd_replace_one_symbol = '[❮](bold fg:col_lang)'
-vimcmd_replace_symbol = '[❮](bold fg:col_lang)'
-vimcmd_visual_symbol  = '[❮](bold fg:col_git)'
+success_symbol        = '[❯](bold fg:color_green)'
+error_symbol          = '[❯](bold fg:color_red)'
+vimcmd_symbol         = '[❮](bold fg:color_blue)'
+vimcmd_replace_one_symbol = '[❮](bold fg:color_purple)'
+vimcmd_replace_symbol = '[❮](bold fg:color_purple)'
+vimcmd_visual_symbol  = '[❮](bold fg:color_orange)'
 
 # =============================================================================
 # MÓDULOS DESHABILITADOS

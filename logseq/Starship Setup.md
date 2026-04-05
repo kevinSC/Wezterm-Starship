@@ -16,16 +16,9 @@
     - Detecta automáticamente el contexto: lenguaje, git, SSH, etc.
   - Lo que NO usé: presets. Starship tiene presets comunitarios (Pastel Powerline, Tokyo Night, etc.) pero quería diseñar el mío. El objetivo era saber qué hace cada línea.
 
-- ## La paleta de colores — GitHub Dark
-  - La paleta no fue aleatoria. Usé exactamente los colores del tema GitHub Dark:
-    - `#161B22` — fondo de todos los segmentos (el "oxford gray" de GitHub)
-    - `#F0F6FC` — texto principal
-    - `#58A6FF` — azul brillante para el directorio (mismo azul de los links en GitHub)
-    - `#FFA657` — naranja atardecer para git (mismo naranja de las tags/variables)
-    - `#7EE787` — verde menta para usuario/host (mismo verde de las adiciones en diffs)
-    - `#D2A8FF` — púrpura suave para el tiempo (mismo púrpura de keywords en GitHub)
-    - `#30363D` — gris medio para separadores (el borde de los cards en GitHub)
-  - ¿Por qué esta paleta? Coherencia. Paso 12+ horas mirando GitHub. Esta paleta ya está en mi memoria visual.
+- ## La paleta de colores — Evolución hasta TokyoNight
+  - Empezamos con GitHub Dark buscando coherencia, pasamos por Gruvbox, pero terminamos en **TokyoNight**.
+  - ¿Por qué esta paleta final? Porque el fondo del terminal (WezTerm) es un azul oscuro profundo. Gruvbox (al tener bases cálidas y amarronadas) se embarraba por completo, perdiendo contraste. TokyoNight usa tonos fríos (`#7aa2f7` celeste, `#9ece6a` verde cortante, `#1a1b26` bg profundo) que brillan y saltan a la vista sobre fondos azules.
 
 - ## Arquitectura del prompt
   - El prompt tiene 2 líneas:
@@ -50,19 +43,16 @@
     - Complejidad en la instalación en otros PCs
   - La alternativa: `source /ruta/al/plugin.zsh` directo. Tres líneas, cero magia, startup instantáneo.
 
-- ## El truco del reloj en tiempo real
-  - Starship re-renderiza el prompt SOLO cuando ejecutás un comando. Entonces, ¿cómo hacer que el reloj corra sin ejecutar nada?
-  - La respuesta está en Zsh: `TRAPALRM` y `TMOUT`.
-  - ```zsh
-    TMOUT=1
-    TRAPALRM() {
-      zle reset-prompt
-    }
-    ```
-  - `TMOUT=1` → Zsh llama a `TRAPALRM` cada 1 segundo cuando el shell está idle.
-  - `zle reset-prompt` → el Zsh Line Editor redibuja el prompt sin mover el cursor ni perder lo que ya escribiste.
-  - Starship se re-ejecuta con cada redibujado → el módulo `[time]` muestra la hora actualizada.
-  - **Resultado**: reloj que corre en tiempo real, 0 dependencias externas, Zsh puro.
+- ## Re-arquitectura del reloj asíncrono puro (TRAPALRM sin ZLE)
+  - Hacer `zle reset-prompt` en `TRAPALRM` resultó ser una muy mala idea a largo plazo: cerraba los menús de autocompletado si el usuario tardaba más de 1 segundo, rompía los comandos largos y era invasivo con Zsh Line Editor.
+  - El fix brutal: **Dibujado asincrónico por ANSI Math**.
+    - Abandonamos `zle reset-prompt`. Dejamos que Starship maneje el prompt estático estándar.
+    - Hacemos que `TRAPALRM` escriba el reloj *directamente sobre el margen derecho de la pantalla* calculando su posición.
+    - ```bash
+      local col=$(( COLUMNS - ${#t} ))
+      printf '\e7\e[%dG\e[38;2;...m... %s\e[0m\e8' "$col" "$time_str"
+      ```
+    - Secuencia mágica: `\e7` guarda posición cursor, `\e[%dG` lo mueve al límite derecho exacto, dibuja el reloj a fuego con RGB hardcodeado usando ANSI escapado, y `\e8` restaura el cursor original. Totalmente libre de parpadeos y bugs de autocompletado.
 
 - ## Estructura del repositorio — el sistema de dotfiles
   - La filosofía: los archivos viven en el repo. El sistema usa symlinks.
@@ -92,23 +82,11 @@
     - Orden recomendado por la documentación oficial: siempre source highlighting de ÚLTIMO entre los plugins.
   - ### starship init debe ser la ÚLTIMA línea
     - Starship instala sus propios hooks en el PROMPT de Zsh. Si algo se carga después, puede pisar esos hooks y romper el prompt.
-  - ### TRAPALRM rompe los menús de completion (Tab)
-    - **El bug**: al escribir `cd ` y presionar Tab, el menú de directorios aparece y desaparece al instante.
-    - **La causa**: `TRAPALRM` se dispara cada 1 segundo. Al llamar `zle reset-prompt`, Zsh redibuja el prompt completo — incluyendo cerrar cualquier menú visible.
-    - **El diagnóstico**: cuando Tab abre el menú de selección, Zsh cambia el keymap activo a `menuselect`. Esta variable (`$KEYMAP`) era la clave.
-    - **El fix**:
-      ```zsh
-      TRAPALRM() {
-        [[ $KEYMAP == menuselect ]] && return   # ← esta línea salva todo
-        zle reset-prompt
-      }
-      ```
-    - **Por qué funciona**: antes de redibujar, verificamos si estamos en el keymap `menuselect`. Si es así, salimos sin hacer nada. El reloj se "pausa" mientras estás navegando el menú y retoma cuando cerrás.
-    - **Aprendizaje**: `TMOUT` + `TRAPALRM` es una herramienta poderosa pero hay que ser consciente de que interrumpe cualquier cosa que esté usando el ZLE en ese momento.
+  - ### ZLE Bugs superados
+    - Anteriormente documentamos que el menú se cerraba (`KEYMAP == menuselect`). Ya no hace falta ni siquiera capturarlo. Todo esto lo descartamos redibujando con secuencias ANSI sobre de la interfaz, eludiendo por completo la interferencia con ZLE.
+  - ### El estilo "Burbujas / Pastillas independientes" en el margen derecho
+    - En la configuración original, al aplicar un powerline continuo derecho ``, teníamos fugas de color de fondo (el bloque morado de `cmd_duration` dejaba un feo hueco pegado a `hostname` cuando no había comandos largos).
+    - **Fix Visual**: Transición de modelo contiguo a "Burbuja": cada elemento derecho es independiente `[](fg)[ CONTENIDO ][ ](fg).` Al tener espacios vacíos transparentes al final de cada componente en Starship, solucionamos todo choque potencial de fondos y conseguimos unos bordes circulares elegantísimos que combinan perfecto con el concepto de terminal moderna.
 
 - ## Resultado final
-  - ```
-     kevin@eva-23  ~/Experiments/Wezterm-Starship   main !     Sab 04 19:44:00
-    ❯ 
-    ```
-  - El reloj corre en tiempo real. Los colores son exactamente los de la paleta GitHub Dark. Cada plugin funciona. Y lo más importante: entiendo exactamente qué hace cada línea.
+  - Logramos un prompt asíncrono con iconos expresivos Nerd Fonts (, , 󰐖), esquema TokyoNight perfecto para contrastar el Wezterm azul de fondo. Cada burbuja flota hermosamente. Entendemos cada línea de lo que sucede bajando todo a la matemática de secuencias de escape ANSI.

@@ -204,10 +204,17 @@ bindkey "$terminfo[kcud1]" history-substring-search-down
 TMOUT=1
 
 TRAPALRM() {
-  local t="  $(date +'%a %d %H:%M:%S')"
+  # Reloj en tiempo real que emula el diseño de Starship (Gruvbox Dark)
+  local time_str="$(date +'%H:%M:%S')"
+  local t=" ${time_str}"
+  
+  # Calculamos la columna para posicionarlo al ras del RPROMPT derecho
   local col=$(( COLUMNS - ${#t} ))
   (( col < 1 )) && col=1
-  printf '\e7\e[A\e[%dG\e[38;2;210;168;255m%s\e[0m\e8' "$col" "$t"
+  
+  # fg:color_bg1(65;72;104) -> bg1 para la forma redondeada, sin background
+  # printf imprime , luego texto, luego .
+  printf '\e7\e[%dG\e[38;2;65;72;104m\e[48;2;65;72;104;38;2;169;177;214m %s\e[0m\e[38;2;65;72;104m\e[0m\e8' "$col" "$time_str"
 }
 
 # =============================================================================
