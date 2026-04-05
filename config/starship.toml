@@ -6,159 +6,157 @@
 #  ██║     ██║  ██║╚██████╔╝██║ ╚═╝ ██║██║        ██║
 #  ╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝        ╚═╝
 #
-#  Starship config — 100% custom, paleta GitHub Dark
-#  Repositorio: https://github.com/kevinmerida/Wezterm-Starship
+#  Starship config — GitHub Dark palette, estructura inspirada en gruvbox-rainbow
+#  Repositorio: ~/Experiments/Wezterm-Starship
 #
-#  PALETA DE COLORES
-#  ─────────────────────────────────────────────────────
-#  bg_dark    = "#161B22"   fondo de todos los segmentos
-#  fg_light   = "#F0F6FC"   texto claro general
-#  dir        = "#58A6FF"   Azul Brillante  (directorio)
-#  git        = "#FFA657"   Naranja Atardecer (git branch/status)
-#  user       = "#7EE787"   Verde Menta     (usuario/host)
-#  time       = "#D2A8FF"   Púrpura suave   (duración/hora)
-#  sep        = "#30363D"   Gris medio      (separadores powerline)
-#  ─────────────────────────────────────────────────────
+#  VENTAJA DEL SISTEMA DE PALETA:
+#  En vez de repetir '#58A6FF' en 10 lugares, se define una vez como 'col_dir'
+#  y se referencia por nombre. Cambiar un color = cambiar una línea.
 # =============================================================================
 
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Agregar línea en blanco antes del prompt (más espacio visual entre comandos)
+palette = 'github_dark'
 add_newline = true
 
 # =============================================================================
-# FORMATO DEL PROMPT — LÍNEA 1 izquierda
+# PALETA DE COLORES — GitHub Dark
+# =============================================================================
+# IMPORTANTE (TOML): todo lo que va después de [palettes.github_dark] y antes
+# del próximo [section] pertenece a la paleta. Los keys globales (add_newline,
+# format, right_format) DEBEN declararse antes de esta sección.
+[palettes.github_dark]
+col_fg    = '#F0F6FC'   # Blanco puro         → texto en todos los segmentos
+col_user  = '#7EE787'   # Verde Menta          → bloque usuario/host
+col_dir   = '#58A6FF'   # Azul Brillante       → bloque directorio
+col_git   = '#FFA657'   # Naranja Atardecer    → bloque git
+col_lang  = '#D2A8FF'   # Púrpura suave        → bloque lenguajes / duración
+col_sep   = '#30363D'   # Gris Oxford medio    → separadores y bloque lang bg
+col_bg    = '#161B22'   # Gris Oxford oscuro   → fondo global (referencia)
+col_err   = '#FF6B6B'   # Rojo suave           → error symbol
+
+# =============================================================================
+# LAYOUT — Prompt de 2 líneas
 # =============================================================================
 #
-# Anatomía visual:
-#
-#  [sep][ OS icon  usuario@host ][sep→dir][  directorio ][sep→git][  rama  estado ][sep].....[dur  Sab 04 19:44:00]
+#  Línea 1:
+#  [sep][ OS  usuario@host ][→dir][ directorio ][→git][ rama estado ][→lang][ lenguajes ][→]····fill····  [dur]
+#  Línea 2:
 #  ❯
 #
-# Separadores Powerline:
-#   "" (U+E0B0) → triángulo sólido hacia la derecha (cierra segmento)
-#   "" (U+E0B2) → triángulo sólido hacia la izquierda (abre segmento desde la derecha)
+#  Separadores Powerline:
+#    "" (U+E0B0) → cierra segmento hacia la derecha
+#    "" (U+E0B2) → abre segmento desde la derecha (right_format)
 #
-# La secuencia de colores de los separadores:
-#   sep→user: [#30363D fg / #7EE787 bg]  → empieza el bloque user
-#   user→dir: [#7EE787 fg / #58A6FF bg]  → transición user a dir
-#   dir→git:  [#58A6FF fg / #FFA657 bg]  → transición dir a git (solo si hay repo)
-#   git→end:  [#FFA657 fg / transparent] → cierra el bloque git
-#   sep→solo: [#58A6FF fg / transparent] → cierra dir si no hay git
+#  Paleta en formato strings:
+#    fg:col_dir  → referencia al color 'col_dir' de la paleta activa
+#    bg:col_git  → referencia al color 'col_git' de la paleta activa
+
+# =============================================================================
+# LAYOUT — Prompt de 2 líneas
+# =============================================================================
+#
+#  Línea 1:
+#  [sep][ OS  usuario@host ][→dir][ directorio ][→git][ rama estado ][→lang][ lenguajes ][→]·fill·  [dur]
+#  Línea 2:
+#  ❯
 
 format = """
-[](fg:#30363D)\
+[](fg:col_sep)\
 $os\
 $username\
 $hostname\
-[](fg:#7EE787 bg:#58A6FF)\
+[](fg:col_user bg:col_dir)\
 $directory\
-[](fg:#58A6FF bg:#FFA657)\
+[](fg:col_dir bg:col_git)\
 $git_branch\
 $git_status\
-[](fg:#FFA657)\
+[](fg:col_git bg:col_sep)\
+$c\
+$cpp\
+$rust\
+$golang\
+$nodejs\
+$python\
+$php\
+$java\
+$kotlin\
+$haskell\
+[](fg:col_sep)\
 $fill\
 $line_break\
 $character"""
 
-# Prompt derecho: solo duración del último cmd
-# El reloj en tiempo real lo maneja TRAPALRM en zshrc con escape sequences ANSI
+# Prompt derecho: duración del último cmd (solo aparece si tardó > 2s).
+# El reloj en tiempo real lo gestiona TRAPALRM en zshrc con escape ANSI.
 right_format = """$cmd_duration"""
 
 # =============================================================================
 # [OS] — Ícono del sistema operativo
 # =============================================================================
-# Muestra el ícono del OS de Starship (Nerd Font).
-# Para Arch/Manjaro muestra  o  según la detección.
-
 [os]
 disabled = false
-style = "bg:#7EE787 fg:#161B22"
+style = "bg:col_user fg:col_bg"
 
 [os.symbols]
-Arch       = " "    # U+F303 — Arch Linux
-Manjaro    = " "   # U+F312 — Manjaro
-Ubuntu     = " "    # U+F31b — Ubuntu
-Debian     = " "    # U+F306 — Debian
-Fedora     = " "    # U+F30a — Fedora
-Windows    = "󰍲 "   # U+F036A — Windows
-Macos      = " "    # U+F179 — Apple
-Linux      = " "    # U+F17C — Linux genérico
+Arch       = " "
+Manjaro    = " "
+Ubuntu     = " "
+Debian     = " "
+Fedora     = " "
+Windows    = "󰍲 "
+Macos      = " "
+Linux      = " "
 
 # =============================================================================
 # [USERNAME] — Usuario actual
 # =============================================================================
-# show_always = true: mostrar siempre (local y SSH)
-# style_root:  fondo naranja cuando es root (advertencia visual)
-
 [username]
-show_always   = true
-style_user    = "bg:#7EE787 fg:#161B22 bold"
-style_root    = "bg:#FFA657 fg:#161B22 bold"
-format        = '[ $user]($style)'
+show_always = true
+style_user  = "bg:col_user fg:col_bg bold"
+style_root  = "bg:col_err  fg:col_bg bold"
+format      = '[ $user]($style)'
 
 # =============================================================================
 # [HOSTNAME] — Nombre del host
 # =============================================================================
-# ssh_only = false: mostrar siempre (no solo en SSH)
-# trim_at = "": no truncar, mostrar hostname completo (eva-23)
-
 [hostname]
-ssh_only  = false
-trim_at   = ""
-style     = "bg:#7EE787 fg:#161B22"
-format    = '[@$hostname ]($style)'
+ssh_only = false
+trim_at  = ""
+style    = "bg:col_user fg:col_bg"
+format   = '[@$hostname ]($style)'
 
 # =============================================================================
 # [DIRECTORY] — Directorio actual
 # =============================================================================
-# truncation_length = 3: mostrar máximo 3 componentes de ruta
-# truncate_to_repo = true: en repos git, truncar desde la raíz del repo
-# home_symbol: reemplazar /home/kevin con ~
-
 [directory]
-style              = "bg:#58A6FF fg:#161B22 bold"
-format             = "[ $path ]($style)"
-truncation_length  = 3
-truncate_to_repo   = true
-home_symbol        = "~"
+style             = "bg:col_dir fg:col_bg bold"
+format            = "[ $path ]($style)"
+truncation_length = 3
+truncate_to_repo  = true
+home_symbol       = "~"
 
-# Alias visuales para rutas largas frecuentes
 [directory.substitutions]
 "Documents" = "󰈙 Docs"
 "Downloads" = "󰇚 Down"
 "Experiments" = "󰺫 Exp"
+"Music"     = " Music"
+"Pictures"  = " Pics"
 
 # =============================================================================
 # [GIT_BRANCH] — Rama git actual
 # =============================================================================
-#  = U+E0A0 (Nerd Font VCS branch symbol)
-
 [git_branch]
 symbol = " "
-style  = "bg:#FFA657 fg:#161B22"
-format = '[ $symbol$branch ]($style)'
+style  = "bg:col_git fg:col_bg"
+format = '[[ $symbol$branch ](fg:col_bg bg:col_git)]($style)'
 
 # =============================================================================
 # [GIT_STATUS] — Estado del repositorio
 # =============================================================================
-# Indicadores visuales del estado del working tree:
-#   ✓  = limpio (nothing to commit)
-#   !  = modificado (unstaged changes)
-#   +  = staged (pronto para commit)
-#   ?  = untracked (archivos nuevos sin git add)
-#   $  = stashed (cambios guardados en stash)
-#   ⇡N = ahead (N commits delante del upstream)
-#   ⇣N = behind (N commits detrás del upstream)
-#   ⇕  = diverged (ahead y behind simultáneamente)
-#   ⚡ = conflicted (merge conflicts)
-#   »  = renamed
-#   ✘  = deleted
-
 [git_status]
-style     = "bg:#FFA657 fg:#161B22"
-format    = '[$all_status$ahead_behind]($style) '
-
+style      = "bg:col_git fg:col_bg"
+format     = '[[($all_status$ahead_behind )](fg:col_bg bg:col_git)]($style)'
 conflicted = "⚡"
 ahead      = "⇡${count}"
 behind     = "⇣${count}"
@@ -171,82 +169,101 @@ renamed    = "»"
 deleted    = "✘"
 
 # =============================================================================
-# [FILL] — Espacio dinámico entre izquierda y derecha
+# MÓDULOS DE LENGUAJE — Segmento col_sep (bg:#30363D)
+# Aparecen condicionalmente según el contenido del directorio actual.
+# Estructura gruvbox-rainbow: [[ icon version ](fg bg)]($style)
 # =============================================================================
-# Rellena con espacios para alinear el right_format al borde derecho.
-# Es invisible pero esencial para el layout de 2 zonas.
 
+[c]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[cpp]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[rust]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[golang]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[nodejs]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[python]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol$pyenv_prefix($version)(\($virtualenv\)) ](fg:col_lang bg:col_sep)]($style)'
+
+[php]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[java]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[kotlin]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+[haskell]
+symbol = " "
+style  = "bg:col_sep"
+format = '[[ $symbol($version) ](fg:col_lang bg:col_sep)]($style)'
+
+# =============================================================================
+# [FILL] — Espaciado dinámico entre izquierda y right_format
+# =============================================================================
 [fill]
 symbol = " "
 
 # =============================================================================
-# [CMD_DURATION] — Tiempo de ejecución del último comando
+# [CMD_DURATION] — Duración del último comando (right_format)
 # =============================================================================
-# Solo aparece si el comando tardó MÁS de min_time milliseconds (2000ms = 2s)
-# Esto evita noise en comandos rápidos como ls, cd, pwd.
-# Ejemplos: "2s", "1m30s", "2h15m"
-
 [cmd_duration]
 min_time = 2000
-style    = "fg:#D2A8FF"
+style    = "fg:col_lang"
 format   = "[  $duration]($style) "
 
 # =============================================================================
 # [TIME] — DESHABILITADO
 # =============================================================================
-# El reloj lo maneja TRAPALRM en zshrc usando escape sequences ANSI directas.
+# El reloj lo gestiona TRAPALRM en zshrc con escape sequences ANSI directas.
 # Esto permite actualización en tiempo real sin reset-prompt (que rompía
-# los menús de autocompletado). Starship solo actualizaría al ejecutar
-# un comando — no es suficiente para un reloj en tiempo real.
+# los menús de autocompletado).
 
 [time]
 disabled = true
 
 # =============================================================================
-# [CHARACTER] — Carácter de entrada (línea 2 del prompt)
+# [CHARACTER] — Símbolo de entrada + soporte completo modo Vim
+# Inspirado en gruvbox-rainbow: colores diferenciados por modo
 # =============================================================================
-# ❯ verde: último comando exitoso (exit code 0)
-# ❯ rojo:  último comando falló (exit code != 0)
-# ❮ azul:  modo vi/vim (vimcmd_symbol)
-
 [character]
-success_symbol   = "[❯](bold green)"
-error_symbol     = "[❯](bold #FF6B6B)"
-vimcmd_symbol    = "[❮](bold #58A6FF)"
-
-# =============================================================================
-# MÓDULOS DE LENGUAJE — Condicionales (solo si el dir los necesita)
-# =============================================================================
-
-# Node.js — aparece cuando hay package.json, .nvmrc, .node-version, etc.
-[nodejs]
-symbol = " "    # U+E718 — Node.js
-style  = "bg:#161B22 fg:#7EE787"
-format = '[ $symbol($version) ]($style)'
-
-# Python — aparece cuando hay .python-version, requirements.txt, pyproject.toml, etc.
-[python]
-symbol = " "    # U+E73C — Python
-style  = "bg:#161B22 fg:#FFA657"
-format = '[ $symbol$pyenv_prefix($version)(\($virtualenv\)) ]($style)'
-
-# Rust — aparece cuando hay Cargo.toml
-[rust]
-symbol = " "    # U+E7A8 — Rust / Ferris
-style  = "bg:#161B22 fg:#FFA657"
-format = '[ $symbol$version ]($style)'
-
-# Go — aparece cuando hay go.mod
-[golang]
-symbol = " "    # U+E626 — Go
-style  = "bg:#161B22 fg:#58A6FF"
-format = '[ $symbol$version ]($style)'
+disabled              = false
+success_symbol        = '[❯](bold fg:col_user)'
+error_symbol          = '[❯](bold fg:col_err)'
+vimcmd_symbol         = '[❮](bold fg:col_dir)'
+vimcmd_replace_one_symbol = '[❮](bold fg:col_lang)'
+vimcmd_replace_symbol = '[❮](bold fg:col_lang)'
+vimcmd_visual_symbol  = '[❮](bold fg:col_git)'
 
 # =============================================================================
 # MÓDULOS DESHABILITADOS
 # =============================================================================
-# Desactivar módulos que no usamos para mantener el prompt limpio y rápido.
-
 [aws]
 disabled = true
 
@@ -256,13 +273,16 @@ disabled = true
 [package]
 disabled = true
 
+[docker_context]
+disabled = true
+
+[conda]
+disabled = true
+
 [buf]
 disabled = true
 
 [cmake]
-disabled = true
-
-[docker_context]
 disabled = true
 
 [dotnet]
@@ -280,19 +300,10 @@ disabled = true
 [gradle]
 disabled = true
 
-[haskell]
-disabled = true
-
 [helm]
 disabled = true
 
-[java]
-disabled = true
-
 [julia]
-disabled = true
-
-[kotlin]
 disabled = true
 
 [lua]
@@ -308,9 +319,6 @@ disabled = true
 disabled = true
 
 [perl]
-disabled = true
-
-[php]
 disabled = true
 
 [pulumi]
