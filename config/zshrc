@@ -186,24 +186,28 @@ bindkey "$terminfo[kcud1]" history-substring-search-down
 # =============================================================================
 # § 9. RELOJ EN TIEMPO REAL
 # =============================================================================
-# Starship renderiza el prompt solo cuando ejecutás un comando.
-# TRAPALRM es un hook nativo de Zsh que se dispara cada TMOUT segundos.
-# Con esto el prompt (y el reloj de Starship) se actualiza cada 1 segundo
-# sin necesidad de ejecutar nada. Es Zsh puro, 0 dependencias externas.
+# DIAGNÓSTICO: $KEYMAP es siempre 'main' incluso con menuselect cargado.
+# Cualquier guarda basada en $KEYMAP falla porque menuselect nunca se activa.
+#
+# SOLUCIÓN DEFINITIVA: escribir el reloj directamente en el terminal
+# con escape sequences ANSI. Sin ZLE. Sin reset-prompt. Sin interferencia.
+#
+# Cómo funciona:
+#   1. \e7        = guardar posición del cursor (DEC save, más compatible)
+#   2. \e[A       = subir 1 línea (el reloj está en la línea 1, cursor en línea 2)
+#   3. \e[{N}G    = posicionarse en la columna N (calculada por ancho del terminal)
+#   4. Imprimir el tiempo con color #D2A8FF (RGB 210;168;255)
+#   5. \e8        = restaurar posición original del cursor
+#
+# La lista de completions está DEBAJO del cursor → no se toca en ningún momento.
 
 TMOUT=1
 
 TRAPALRM() {
-  # Con 'zstyle menu select' activo, Tab entra DIRECTAMENTE al keymap
-  # 'menuselect' — no hay una "fase intermedia" donde el keymap sea main.
-  # Entonces: una sola condición alcanza para proteger todos los casos.
-  #
-  # main/emacs = editando normalmente → redibujar (el reloj corre)
-  # menuselect  = menú de Tab visible → NO redibujar (el menú se mantiene)
-  # cualquier otro (isearch, etc.)   → NO redibujar
-  [[ $KEYMAP == main || $KEYMAP == emacs ]] || return
-
-  zle reset-prompt
+  local t="  $(date +'%a %d %H:%M:%S')"
+  local col=$(( COLUMNS - ${#t} ))
+  (( col < 1 )) && col=1
+  printf '\e7\e[A\e[%dG\e[38;2;210;168;255m%s\e[0m\e8' "$col" "$t"
 }
 
 # =============================================================================
