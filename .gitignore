@@ -1,0 +1,18 @@
+# Backups generados por install.sh
+*.bak
+*.bak.*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+*.swp
+*.swo
+*~
+
+# Posibles secrets (nunca commitear)
+*.env
+.env*
+secrets/

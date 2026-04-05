@@ -1,0 +1,221 @@
+# =============================================================================
+#  ████████╗███████╗██╗  ██╗██████╗  ██████╗
+#     ██╔══╝╚══███╔╝██║  ██║██╔══██╗██╔════╝
+#     ██║     ███╔╝ ███████║██████╔╝██║
+#     ██║    ███╔╝  ██╔══██║██╔══██╗██║
+#     ██║   ███████╗██║  ██║██║  ██║╚██████╗
+#     ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝
+#
+#  Zsh config — 100% custom, sin frameworks
+#  Repositorio: https://github.com/kevinmerida/Wezterm-Starship
+# =============================================================================
+
+# =============================================================================
+# § 1. OPTIONS
+# =============================================================================
+
+setopt autocd              # 'cd' implícito: escribí el directorio y entrás
+setopt correct             # corrección automática de typos en comandos
+setopt extendedglob        # patrones glob extendidos (^ ! etc.)
+setopt nocaseglob          # globbing case-insensitive
+setopt rcexpandparam       # expansión de arrays con parámetros
+setopt nocheckjobs         # no avisar de procesos al cerrar shell
+setopt numericglobsort     # ordenar archivos numéricamente
+setopt nobeep              # silencio total, nada de beeps
+setopt appendhistory       # agregar al historial (no sobreescribir)
+setopt histignorealldups   # eliminar duplicados del historial
+setopt histignorespace     # no guardar comandos que empiezan con espacio
+setopt inc_append_history  # guardar cada comando inmediatamente
+
+# =============================================================================
+# § 2. HISTORY
+# =============================================================================
+
+HISTFILE=~/.zhistory
+HISTSIZE=10000
+SAVEHIST=10000
+
+# Caracteres que NO se consideran parte de una palabra (para Ctrl+W etc.)
+WORDCHARS=${WORDCHARS//\/[&.;]}
+
+# =============================================================================
+# § 3. COMPLETIONS
+# =============================================================================
+
+autoload -U compinit colors zcalc
+compinit -d    # -d: usar cache, más rápido en sessions subsecuentes
+colors         # habilita variables $fg[color], $bg[color], $reset_color
+
+# Case-insensitive en ambas direcciones (minúscula↔mayúscula)
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}'
+
+# Colorear completions con los mismos colores de ls
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# Encontrar automáticamente nuevos ejecutables en PATH
+zstyle ':completion:*' rehash true
+
+# Menú visual navegable con flechas
+zstyle ':completion:*' menu select
+
+# Cache de completions para mayor velocidad
+zstyle ':completion:*' accept-exact '*(N)'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.zsh/cache
+
+# =============================================================================
+# § 4. COLORS
+# =============================================================================
+
+export LS_OPTIONS='--color=auto'
+eval "$(dircolors -b)"
+alias ls='ls $LS_OPTIONS'
+
+# Man pages coloreadas (verde = negrita, cyan = subrayado)
+export LESS_TERMCAP_mb=$'\E[01;32m'   # inicio de blink
+export LESS_TERMCAP_md=$'\E[01;32m'   # inicio de negrita → verde
+export LESS_TERMCAP_me=$'\E[0m'       # fin de modo
+export LESS_TERMCAP_se=$'\E[0m'       # fin de standout
+export LESS_TERMCAP_so=$'\E[01;47;34m' # inicio de standout
+export LESS_TERMCAP_ue=$'\E[0m'       # fin de subrayado
+export LESS_TERMCAP_us=$'\E[01;36m'   # inicio de subrayado → cyan
+export LESS=-R
+
+# =============================================================================
+# § 5. KEYBINDINGS
+# =============================================================================
+
+bindkey -e   # modo emacs (Ctrl+A, Ctrl+E, Ctrl+R, etc.)
+
+# Home / End — múltiples escape codes para compatibilidad con distintos terminales
+bindkey '^[[7~' beginning-of-line    # Home (rxvt)
+bindkey '^[[H'  beginning-of-line    # Home (xterm)
+if [[ "${terminfo[khome]}" != "" ]]; then
+  bindkey "${terminfo[khome]}" beginning-of-line
+fi
+
+bindkey '^[[8~' end-of-line          # End (rxvt)
+bindkey '^[[F'  end-of-line          # End (xterm)
+if [[ "${terminfo[kend]}" != "" ]]; then
+  bindkey "${terminfo[kend]}" end-of-line
+fi
+
+# Insert / Delete
+bindkey '^[[2~' overwrite-mode       # Insert key
+bindkey '^[[3~' delete-char          # Delete key
+
+# Flechas de dirección
+bindkey '^[[C'  forward-char         # →
+bindkey '^[[D'  backward-char        # ←
+
+# Page Up / Down → búsqueda en historial por prefijo
+bindkey '^[[5~' history-beginning-search-backward   # Page Up
+bindkey '^[[6~' history-beginning-search-forward    # Page Down
+
+# Ctrl + flechas → navegar por palabras
+bindkey '^[Oc'    forward-word       # Ctrl+→ (rxvt)
+bindkey '^[Od'    backward-word      # Ctrl+← (rxvt)
+bindkey '^[[1;5C' forward-word       # Ctrl+→ (xterm)
+bindkey '^[[1;5D' backward-word      # Ctrl+← (xterm)
+
+# Ctrl+Backspace → borrar palabra anterior
+bindkey '^H' backward-kill-word
+
+# Shift+Tab → deshacer última acción en línea de comandos
+bindkey '^[[Z' undo
+
+# =============================================================================
+# § 6. ALIASES
+# =============================================================================
+
+alias cp='cp -i'          # confirmar antes de sobreescribir
+alias df='df -h'           # tamaños legibles (GB, MB)
+alias free='free -m'       # mostrar en MB
+alias ll='ls -lah'         # listado largo: permisos, tamaño, fecha
+alias la='ls -A'           # mostrar archivos ocultos sin . y ..
+alias l='ls -CF'           # listado compacto con indicadores
+
+# =============================================================================
+# § 7. PLUGINS (source directo desde el sistema — sin gestores)
+# =============================================================================
+# Por qué source directo: los plugins ya están instalados vía pacman.
+# Agregar un gestor (zinit, antigen) sería complejidad innecesaria.
+# Esta es la forma más transparente de cargar plugins.
+
+# Sugerencias al escribir: muestra en gris el comando más probable
+# Aceptar con → o End. Ignorar con cualquier otra tecla.
+if [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+fi
+
+# Colorea la línea de comandos en tiempo real:
+# - verde: comando válido (existe en PATH)
+# - rojo: comando no encontrado
+# - amarillo: comandos parciales (ej: pipes)
+# IMPORTANTE: debe cargarse DESPUÉS de zsh-autosuggestions
+if [[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh
+fi
+
+# History substring search: ↑↓ filtran por el prefijo que ya escribiste
+# Si escribiste "git", ↑ solo navega entre comandos que empezaron con "git"
+if [[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+fi
+
+# =============================================================================
+# § 8. BINDKEYS POST-PLUGIN (history-substring-search)
+# =============================================================================
+# Estos bindkeys DEBEN ir DESPUÉS de cargar el plugin.
+# Asignan ↑↓ a las funciones del plugin (no al history navegación normal).
+
+bindkey '^[[A' history-substring-search-up    # ↑
+bindkey '^[[B' history-substring-search-down  # ↓
+
+# Para terminales que usan diferentes escape codes (WezTerm, Kitty)
+bindkey "$terminfo[kcuu1]" history-substring-search-up
+bindkey "$terminfo[kcud1]" history-substring-search-down
+
+# =============================================================================
+# § 9. RELOJ EN TIEMPO REAL
+# =============================================================================
+# Starship renderiza el prompt solo cuando ejecutás un comando.
+# TRAPALRM es un hook nativo de Zsh que se dispara cada TMOUT segundos.
+# Con esto el prompt (y el reloj de Starship) se actualiza cada 1 segundo
+# sin necesidad de ejecutar nada. Es Zsh puro, 0 dependencias externas.
+
+TMOUT=1
+TRAPALRM() {
+  # zle: Zsh Line Editor — reset-prompt redibuja el prompt sin mover el cursor
+  zle reset-prompt
+}
+
+# =============================================================================
+# § 10. ENVIRONMENT / TOOLS
+# =============================================================================
+
+# Linuxbrew (Homebrew para Linux) — solo si está instalado
+if [[ -f /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+fi
+
+# OSC 7: notifica al terminal del directorio actual (usado por WezTerm, etc.)
+# Esto permite que nuevas tabs/splits abran en el mismo directorio
+if [[ -f /usr/share/zsh/manjaro-zsh-config ]]; then
+  # Solo tomamos la función mzc_termsupport_cwd del config de Manjaro
+  # en lugar de sourcing todo el archivo
+  autoload -Uz add-zsh-hook
+  function mzc_termsupport_cwd {
+    local URL_PATH=${PWD}
+    printf "\e]7;file://%s%s\a" "$HOST" "${URL_PATH// /%20}"
+  }
+  add-zsh-hook precmd mzc_termsupport_cwd
+fi
+
+# =============================================================================
+# § 11. STARSHIP — siempre al final
+# =============================================================================
+# Starship debe inicializarse ÚLTIMO para que pueda interceptar el PROMPT
+# correctamente después de que todos los plugins y hooks estén registrados.
+
+eval "$(starship init zsh)"
