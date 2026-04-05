@@ -43,6 +43,13 @@ WORDCHARS=${WORDCHARS//\/[&.;]}
 # =============================================================================
 
 autoload -U compinit colors zcalc
+
+# zsh/complist provee el keymap 'menuselect' que activa la navegación
+# interactiva con Tab. SIN este módulo, 'zstyle menu select' muestra
+# la lista en keymap 'main' (estática) — y TRAPALRM la borra al segundo.
+# CON este módulo, Tab entra a keymap 'menuselect' y la guarda funciona.
+zmodload zsh/complist
+
 compinit -d    # -d: usar cache, más rápido en sessions subsecuentes
 colors         # habilita variables $fg[color], $bg[color], $reset_color
 
